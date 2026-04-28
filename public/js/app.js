@@ -1,18 +1,22 @@
+/**
+ * Case dei Nobili — Main Application JavaScript
+ */
 document.addEventListener("DOMContentLoaded", function () {
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /**
+   * Defer non-critical callbacks using requestIdleCallback or setTimeout
+   */
   const deferNonCritical = function (callback, timeout) {
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(callback, { timeout: timeout || 1200 });
       return;
     }
-
     window.setTimeout(callback, 1);
   };
 
   // =============================================
-  // Nav scroll — clase .scrolled al bajar
+  // Navigation Scroll Effect
   // =============================================
   const nav = document.getElementById("mainNav");
   if (nav) {
@@ -26,33 +30,34 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // =============================================
-  // Mobile menu — IDs originales
+  // Mobile Menu
   // =============================================
   const mobileMenuBtn = document.getElementById("mobileMenuBtn");
   const mobileMenu = document.getElementById("mobileMenu");
   const closeMobileMenu = document.getElementById("closeMobileMenu");
 
+  function openMobileMenu() {
+    mobileMenu.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeMobileMenuHandler() {
+    mobileMenu.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
   if (mobileMenuBtn && mobileMenu) {
-    mobileMenuBtn.addEventListener("click", function () {
-      mobileMenu.classList.remove("hidden");
-      document.body.style.overflow = "hidden";
-    });
+    mobileMenuBtn.addEventListener("click", openMobileMenu);
     if (closeMobileMenu) {
-      closeMobileMenu.addEventListener("click", function () {
-        mobileMenu.classList.add("hidden");
-        document.body.style.overflow = "";
-      });
+      closeMobileMenu.addEventListener("click", closeMobileMenuHandler);
     }
     mobileMenu.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        mobileMenu.classList.add("hidden");
-        document.body.style.overflow = "";
-      });
+      link.addEventListener("click", closeMobileMenuHandler);
     });
   }
 
   // =============================================
-  // Scroll reveal — suave y escalonado
+  // Scroll Reveal Animations
   // =============================================
   deferNonCritical(function () {
     if (!prefersReducedMotion) {
@@ -91,6 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     }
 
+    // Hash-based scroll on page load
     if (window.location.hash === "#contact") {
       setTimeout(() => {
         const target = document.querySelector("#contact");
@@ -100,6 +106,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }, 300);
     }
 
+    // Back to top button visibility
     const backToTop = document.getElementById("backToTop");
     if (backToTop) {
       window.addEventListener(
@@ -111,6 +118,7 @@ document.addEventListener("DOMContentLoaded", function () {
       );
     }
 
+    // Smooth scroll for anchor links
     document.querySelectorAll("a[href]").forEach(function (anchor) {
       anchor.addEventListener("click", function (e) {
         const href = this.getAttribute("href");
@@ -140,13 +148,14 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     });
 
+    // Newsletter form handling
     const newsletterForm = document.getElementById("newsletterForm");
     if (newsletterForm) {
       newsletterForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         const btn = newsletterForm.querySelector('button[type="submit"]');
         const original = btn.textContent;
-        btn.textContent = "Enviando…";
+        btn.textContent = "Sending…";
         btn.disabled = true;
         try {
           const res = await fetch(newsletterForm.action, {
@@ -160,7 +169,7 @@ document.addEventListener("DOMContentLoaded", function () {
             body: new URLSearchParams(new FormData(newsletterForm)),
           });
           await res.json();
-          btn.textContent = "✓ Suscrito";
+          btn.textContent = "✓ Subscribed";
           newsletterForm.reset();
           setTimeout(() => {
             btn.textContent = original;
@@ -173,6 +182,7 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     }
 
+    // Core Web Vitals - LCP tracking
     if ("PerformanceObserver" in window) {
       try {
         let lastLcp = 0;
